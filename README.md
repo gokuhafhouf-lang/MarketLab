@@ -8,7 +8,7 @@ A zero-dependency, client-side **Business Intelligence & Digital Marketing Analy
 
 ## Live Demo & Reports
 
-- **Live Demo:** *Deployment pending (will be updated after GitHub Pages publication).*
+- **Live Demo:** https://gokuhafhouf-lang.github.io/MarketLab/
 - **Full QA & Test Report:** [`TEST_REPORT.md`](./TEST_REPORT.md)
 
 ---
