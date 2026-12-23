@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>MarketLab — Digital Marketing Campaign Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2310b981'/%3E%3Cpath d='M5 18v-6M10 18V7M15 18v-5M19 18V5' stroke='%2304150f' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Track, analyze, and optimize digital marketing campaigns in Tunisian dinars (TND) with automatic KPI calculations and local storage persistence.">
+  <link rel="stylesheet" href="style.css?v=30">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <!-- Shared SVG Icon Sprite (zero external assets) -->
+  <svg class="sr-only" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 3v12"></path>
+        <path d="m7 10 5 5 5-5"></path>
+        <path d="M5 21h14"></path>
+      </symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 16v-4"></path>
+        <path d="M12 8h.01"></path>
+      </symbol>
+      <symbol id="icon-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"></circle>
+        <circle cx="12" cy="12" r="5"></circle>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>
+      </symbol>
+      <symbol id="icon-check-circle" viewBox="0 0 24 24">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <path d="m9 11 3 3L22 4"></path>
+      </symbol>
+      <symbol id="icon-trend-up" viewBox="0 0 24 24">
+        <path d="M3 17l6-6 4 4 8-8"></path>
+        <path d="M14 7h7v7"></path>
+      </symbol>
+    </defs>
+  </svg>
+  <div class="app-shell">
+    <!-- Mobile backdrop for slide-out sidebar -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19V11"></path>
+            <path d="M10 19V6"></path>
+            <path d="M16 19v-8"></path>
+            <path d="M22 19V4"></path>
+            <path d="M3 19h19"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">MarketLab</span>
+          <span class="brand-tag">Campaign Analytics</span>
+        </div>
+        <button id="sidebar-close-btn" class="icon-btn sidebar-close" type="button" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard sections">
+        <span class="nav-group-label">Workspace</span>
+        <button type="button" class="nav-item active" data-view-target="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+          </svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view-target="campaigns">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"></path>
+            <path d="M3 12h18"></path>
+            <path d="M3 18h18"></path>
+          </svg>
+          <span>Campaigns</span>
+          <span id="nav-campaign-count" class="nav-badge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view-target="analytics">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <path d="m7 14 4-4 4 3 5-6"></path>
+          </svg>
+          <span>Analytics</span>
+        </button>
+        <button type="button" class="nav-item" data-view-target="compare">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="7" height="16" rx="1.5"></rect>
+            <rect x="14" y="4" width="7" height="16" rx="1.5"></rect>
+          </svg>
+          <span>Compare Campaigns</span>
+        </button>
+        <button type="button" class="nav-item" data-view-target="simulator">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <path d="M8 6h8"></path>
+            <path d="M8 10h.01"></path>
+            <path d="M12 10h.01"></path>
+            <path d="M16 10h.01"></path>
+            <path d="M8 14h.01"></path>
+            <path d="M12 14h.01"></path>
+            <path d="M16 14v4"></path>
+            <path d="M8 18h4"></path>
+          </svg>
+          <span>Campaign Simulator</span>
+        </button>
+        <button type="button" class="nav-item" data-view-target="form">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 8v8"></path>
+            <path d="M8 12h8"></path>
+          </svg>
+          <span>Add Campaign</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="nav-group-label">Data Tools</span>
+        <button id="import-csv-btn" type="button" class="sidebar-action">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 15V3"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M5 21h14"></path>
+          </svg>
+          <span>Import CSV</span>
+        </button>
+        <button id="export-csv-btn" type="button" class="sidebar-action">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-download"></use></svg>
+          <span>Export CSV</span>
+        </button>
+        <button id="reset-samples-btn" type="button" class="sidebar-action">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Reset Samples</span>
+        </button>
+        <button id="clear-all-btn" type="button" class="sidebar-action sidebar-action-danger">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4h8v2"></path>
+            <path d="m6 6 1 14h10l1-14"></path>
+          </svg>
+          <span>Clear All Data</span>
+        </button>
+
+        <div class="storage-card" aria-live="polite">
+          <div class="storage-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+              <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"></path>
+              <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"></path>
+            </svg>
+          </div>
+          <div class="storage-card-text">
+            <span class="storage-card-title">
+              <span class="storage-dot" aria-hidden="true"></span>
+              Saved locally
+            </span>
+            <span id="storage-meta" class="storage-card-meta">0 campaigns · TND</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-open-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16"></path>
+              <path d="M4 12h16"></path>
+              <path d="M4 18h16"></path>
+            </svg>
+          </button>
+          <div class="page-heading">
+            <h1 id="page-title">Campaign Overview</h1>
+            <p id="page-subtitle">Real-time performance metrics across active campaigns in TND</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <label class="sr-only" for="platform-filter">Filter by platform</label>
+          <select id="platform-filter" class="control-select" aria-label="Filter campaigns by platform">
+            <option value="all">All Platforms</option>
+          </select>
+
+          <button id="new-campaign-btn" type="button" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path>
+              <path d="M5 12h14"></path>
+            </svg>
+            <span>New Campaign</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" data-view="overview">
+        <!-- Storage warning banner (shown only if localStorage fails) -->
+        <div id="storage-warning" class="inline-alert inline-alert-warning" role="status" hidden>
+          <span id="storage-warning-text"></span>
+          <button id="storage-warning-close" type="button" class="icon-btn-sm" aria-label="Dismiss storage notice">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Unified Analytics Filter Toolbar -->
+        <section id="section-filters" class="filter-toolbar" aria-label="Campaign filters and sorting">
+          <div class="search-box filter-search">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <label class="sr-only" for="search-input">Search campaigns by name</label>
+            <input id="search-input" type="search" placeholder="Search campaign by name..." autocomplete="off">
+          </div>
+
+          <label class="sr-only" for="sort-select">Sort campaigns</label>
+          <select id="sort-select" class="control-select" aria-label="Sort campaigns">
+            <option value="newest">Sort: Newest first</option>
+            <option value="roas-desc">Sort: ROAS (high → low)</option>
+            <option value="revenue-desc">Sort: Revenue (high → low)</option>
+            <option value="ctr-desc">Sort: CTR (high → low)</option>
+            <option value="cpc-asc">Sort: CPC (low → high)</option>
+            <option value="cpc-desc">Sort: CPC (high → low)</option>
+            <option value="spend-desc">Sort: Spend (high → low)</option>
+            <option value="cpa-asc">Sort: CPA (low → high)</option>
+            <option value="name-asc">Sort: Name (A → Z)</option>
+          </select>
+
+          <div class="filter-meta">
+            <span id="filter-status-pill" class="filter-status-pill" aria-live="polite">Showing 0 campaigns · Weighted KPIs</span>
+            <button id="filter-reset-btn" type="button" class="btn btn-ghost btn-sm" hidden>Clear Filters</button>
+          </div>
+        </section>
+
+        <!-- Totals Summary Strip -->
+        <section id="section-summary" class="summary-strip" aria-label="Campaign totals summary">
+          <div class="summary-item">
+            <span class="summary-label">Total Ad Spend</span>
+            <strong id="total-spend" class="summary-value tabular">0.00 TND</strong>
+          </div>
+          <div class="summary-divider" aria-hidden="true"></div>
+          <div class="summary-item">
+            <span class="summary-label">Total Revenue</span>
+            <strong id="total-revenue" class="summary-value tabular summary-value-emerald">0.00 TND</strong>
+          </div>
+          <div class="summary-divider" aria-hidden="true"></div>
+          <div class="summary-item">
+            <span class="summary-label">Net Return</span>
+            <strong id="total-profit" class="summary-value tabular">0.00 TND</strong>
+          </div>
+          <div class="summary-divider" aria-hidden="true"></div>
+          <div class="summary-item">
+            <span class="summary-label">Impressions</span>
+            <strong id="total-impressions" class="summary-value tabular">0</strong>
+          </div>
+          <div class="summary-divider" aria-hidden="true"></div>
+          <div class="summary-item">
+            <span class="summary-label">Clicks</span>
+            <strong id="total-clicks" class="summary-value tabular">0</strong>
+          </div>
+          <div class="summary-divider" aria-hidden="true"></div>
+          <div class="summary-item">
+            <span class="summary-label">Conversions</span>
+            <strong id="total-conversions" class="summary-value tabular">0</strong>
+          </div>
+        </section>
+
+        <!-- 6 Core Marketing KPI Cards -->
+        <section id="section-kpis" class="kpi-section" aria-label="Key performance indicators">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <div class="kpi-title-group">
+                  <span class="kpi-icon kpi-icon-sky" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 9 5 12 1.8-5.2L21 14Z"></path>
+                      <path d="M7.2 2.2 8 5.1"></path>
+                      <path d="m5.1 8-2.9-.8"></path>
+                      <path d="M14 4.1 12 6"></path>
+                      <path d="m6 12-1.9 2"></path>
+                    </svg>
+                  </span>
+                  <span class="kpi-label">CTR</span>
+                </div>
+                <span class="kpi-chip">Clicks / Impr.</span>
+              </div>
+              <div id="kpi-ctr" class="kpi-value tabular">—</div>
+              <p id="kpi-ctr-note" class="kpi-note">Click-through rate</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <div class="kpi-title-group">
+                  <span class="kpi-icon kpi-icon-violet" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M14.8 9A2.6 2.6 0 0 0 12 7.5c-1.5 0-2.7.9-2.7 2.1 0 2.5 5.4 1.6 5.4 4.4 0 1.4-1.2 2.5-2.7 2.5a2.8 2.8 0 0 1-2.8-1.6"></path>
+                      <path d="M12 6v12"></path>
+                    </svg>
+                  </span>
+                  <span class="kpi-label">CPC</span>
+                </div>
+                <span class="kpi-chip">Spend / Clicks</span>
+              </div>
+              <div id="kpi-cpc" class="kpi-value tabular">—</div>
+              <p id="kpi-cpc-note" class="kpi-note">Average cost per click</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <div class="kpi-title-group">
+                  <span class="kpi-icon kpi-icon-slate" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
+                  <span class="kpi-label">CPM</span>
+                </div>
+                <span class="kpi-chip">Per 1,000 Impr.</span>
+              </div>
+              <div id="kpi-cpm" class="kpi-value tabular">—</div>
+              <p id="kpi-cpm-note" class="kpi-note">Cost per thousand impressions</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <div class="kpi-title-group">
+                  <span class="kpi-icon kpi-icon-amber" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-target"></use></svg>
+                  </span>
+                  <span class="kpi-label">CPA</span>
+                </div>
+                <span class="kpi-chip">Spend / Conv.</span>
+              </div>
+              <div id="kpi-cpa" class="kpi-value tabular">—</div>
+              <p id="kpi-cpa-note" class="kpi-note">Cost per acquisition</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <div class="kpi-title-group">
+                  <span class="kpi-icon kpi-icon-teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-check-circle"></use></svg>
+                  </span>
+                  <span class="kpi-label">Conv. Rate</span>
+                </div>
+                <span class="kpi-chip">Conv/Click</span>
+              </div>
+              <div id="kpi-cvr" class="kpi-value tabular">—</div>
+              <p id="kpi-cvr-note" class="kpi-note">Click-to-conversion rate</p>
+            </article>
+
+            <article class="kpi-card kpi-card-featured">
+              <div class="kpi-header">
+                <div class="kpi-title-group">
+                  <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-trend-up"></use></svg>
+                  </span>
+                  <span class="kpi-label">ROAS</span>
+                </div>
+                <span id="kpi-roas-badge" class="status-badge status-neutral">No data</span>
+              </div>
+              <div id="kpi-roas" class="kpi-value tabular">—</div>
+              <p id="kpi-roas-note" class="kpi-note">Revenue / Ad spend</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Top-Performing Campaigns Ranked by ROAS -->
+        <section id="section-top-campaigns" class="panel top-campaigns-section" aria-labelledby="top-campaigns-heading">
+          <div class="panel-header top-campaigns-header">
+            <div>
+              <h2 id="top-campaigns-heading" class="panel-title">Top-Performing Campaigns</h2>
+              <p class="panel-subtitle">Highest return on ad spend (ROAS) within current filters</p>
+            </div>
+            <span class="chart-pill">Ranked by ROAS</span>
+          </div>
+          <div id="top-campaigns-grid" class="top-campaigns-grid"></div>
+          <p id="top-campaigns-empty" class="top-campaigns-empty" hidden>No campaigns with positive ad spend match the current filter.</p>
+        </section>
+
+        <!-- Performance Charts Section -->
+        <section id="section-charts" class="charts-section" aria-label="Campaign performance charts">
+          <div class="charts-grid charts-grid-primary">
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Spend vs. Revenue</h2>
+                  <p id="subtitle-spend-revenue" class="panel-subtitle">Compare advertising spend and revenue in TND</p>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Group Spend vs Revenue chart">
+                  <button type="button" class="segment-btn active" data-group-mode="campaign" aria-pressed="true">Campaigns</button>
+                  <button type="button" class="segment-btn" data-group-mode="platform" aria-pressed="false">Platforms</button>
+                </div>
+              </div>
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-dot legend-dot-sky"></span>Ad Spend (TND)</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-emerald"></span>Revenue (TND)</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-spend-revenue" role="img" aria-label="Grouped bar chart comparing ad spend and revenue in TND"></canvas>
+                <div id="empty-spend-revenue" class="chart-empty" hidden>Add a campaign to compare ad spend and revenue.</div>
+              </div>
+            </article>
+
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Spend Share by Platform</h2>
+                  <p class="panel-subtitle">Advertising spend distribution by channel</p>
+                </div>
+                <span class="chart-pill">Distribution</span>
+              </div>
+              <div class="donut-layout">
+                <div class="chart-canvas-wrap chart-canvas-wrap-donut">
+                  <canvas id="chart-platform-share" role="img" aria-label="Donut chart of ad spend share by platform"></canvas>
+                  <div id="empty-platform-share" class="chart-empty" hidden>No spend data available.</div>
+                </div>
+                <ul id="platform-share-legend" class="donut-legend" aria-label="Platform spend breakdown"></ul>
+              </div>
+            </article>
+          </div>
+
+          <div class="charts-grid charts-grid-secondary">
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">ROAS Performance</h2>
+                  <p id="subtitle-roas" class="panel-subtitle">Return on ad spend by campaign with 1.00x break-even line</p>
+                </div>
+                <span class="chart-pill">Break-even: 1.00x</span>
+              </div>
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-dot legend-dot-emerald"></span>Strong (&ge; 3x)</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-amber"></span>Moderate (1–2.99x)</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-rose"></span>Loss (&lt; 1x)</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-muted"></span>N/A (0 spend)</span>
+              </div>
+              <div class="chart-canvas-wrap chart-canvas-wrap-roas">
+                <canvas id="chart-roas" role="img" aria-label="Horizontal bar chart showing ROAS for each campaign"></canvas>
+                <div id="empty-roas" class="chart-empty" hidden>Add a campaign to inspect ROAS performance.</div>
+              </div>
+            </article>
+
+            <article class="panel chart-panel chart-analytics-only">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">CPC vs. CPA Efficiency</h2>
+                  <p id="subtitle-efficiency" class="panel-subtitle">Unit cost comparison per click and per acquisition (TND)</p>
+                </div>
+              </div>
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-dot legend-dot-violet"></span>CPC (TND)</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-amber"></span>CPA (TND)</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-efficiency" role="img" aria-label="Grouped bar chart comparing CPC and CPA in TND"></canvas>
+                <div id="empty-efficiency" class="chart-empty" hidden>Add a campaign to compare CPC and CPA.</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Campaigns Table Section -->
+        <section id="section-table" class="panel table-section" aria-label="Campaigns table">
+          <div class="panel-header table-panel-header">
+            <div>
+              <h2 class="panel-title">Campaigns</h2>
+              <p id="table-count-label" class="panel-subtitle">Showing 0 campaigns</p>
+            </div>
+            <div class="table-export-controls">
+              <button id="table-import-csv-btn" type="button" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 15V3"></path>
+                  <path d="m7 8 5-5 5 5"></path>
+                  <path d="M5 21h14"></path>
+                </svg>
+                <span>Import CSV</span>
+              </button>
+              <label class="sr-only" for="table-export-scope">Choose campaigns to export</label>
+              <select id="table-export-scope" class="control-select control-select-sm" aria-label="Choose campaigns to export">
+                <option value="all">All campaigns (0)</option>
+                <option value="filtered">Filtered campaigns (0)</option>
+              </select>
+              <button id="table-export-csv-btn" type="button" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-download"></use></svg>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll" role="region" tabindex="0" aria-label="Campaigns data table">
+            <table id="campaigns-table" class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Campaign</th>
+                  <th scope="col">Platform</th>
+                  <th scope="col" class="num">Spend<span class="th-unit">TND</span></th>
+                  <th scope="col" class="num">Impr.</th>
+                  <th scope="col" class="num">Clicks</th>
+                  <th scope="col" class="num">Conv.</th>
+                  <th scope="col" class="num">Revenue<span class="th-unit">TND</span></th>
+                  <th scope="col" class="num">CTR</th>
+                  <th scope="col" class="num">CPC<span class="th-unit">TND</span></th>
+                  <th scope="col" class="num">CPM<span class="th-unit">TND</span></th>
+                  <th scope="col" class="num">CPA<span class="th-unit">TND</span></th>
+                  <th scope="col" class="num">CVR</th>
+                  <th scope="col" class="num">ROAS</th>
+                  <th scope="col" class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="campaigns-tbody"></tbody>
+              <tfoot id="campaigns-tfoot"></tfoot>
+            </table>
+          </div>
+
+          <!-- Empty states -->
+          <div id="table-empty-state" class="empty-state" hidden>
+            <div class="empty-icon-ring" aria-hidden="true">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+                  <path d="M7 15h4"></path>
+                  <path d="M7 11h10"></path>
+                  <path d="M7 7h6"></path>
+                </svg>
+              </div>
+            </div>
+            <h3 id="empty-state-title">No campaigns yet</h3>
+            <p id="empty-state-text">Add your first marketing campaign or restore the five sample campaigns to start analyzing KPIs.</p>
+            <div class="empty-actions">
+              <button id="empty-add-btn" type="button" class="btn btn-primary">Add Campaign</button>
+              <button id="empty-reset-btn" type="button" class="btn btn-secondary">Load Sample Data</button>
+              <button id="empty-clear-filter-btn" type="button" class="btn btn-secondary" hidden>Clear Filters</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Add / Edit Campaign Form Section -->
+        <section id="section-form" class="panel form-section" aria-labelledby="form-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="form-heading" class="panel-title">Add New Campaign</h2>
+              <p id="form-subtitle" class="panel-subtitle">Enter raw metrics in TND — all six KPIs calculate automatically.</p>
+            </div>
+            <span id="editing-indicator" class="editing-pill" hidden>Editing campaign</span>
+          </div>
+
+          <div class="form-layout">
+            <form id="campaign-form" class="campaign-form" novalidate>
+              <div id="form-error-summary" class="inline-alert inline-alert-error" role="alert" hidden></div>
+
+              <div class="form-grid">
+                <div class="field field-wide">
+                  <label for="input-name">Campaign Name <span class="req">*</span></label>
+                  <input id="input-name" name="name" type="text" maxlength="80" placeholder="e.g., Ramadan Flash Sale" required>
+                  <span class="field-error" data-error-for="name"></span>
+                </div>
+
+                <div class="field">
+                  <label for="input-platform">Platform <span class="req">*</span></label>
+                  <select id="input-platform" name="platform" required>
+                    <option value="">Select platform...</option>
+                  </select>
+                  <span class="field-error" data-error-for="platform"></span>
+                </div>
+
+                <div class="field">
+                  <label for="input-spend">Ad Spend (TND) <span class="req">*</span></label>
+                  <input id="input-spend" name="spend" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required>
+                  <span class="field-error" data-error-for="spend"></span>
+                </div>
+
+                <div class="field">
+                  <label for="input-revenue">Revenue (TND) <span class="req">*</span></label>
+                  <input id="input-revenue" name="revenue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required>
+                  <span class="field-error" data-error-for="revenue"></span>
+                </div>
+
+                <div class="field">
+                  <label for="input-impressions">Impressions <span class="req">*</span></label>
+                  <input id="input-impressions" name="impressions" type="number" min="0" step="1" inputmode="numeric" placeholder="0" required>
+                  <span class="field-error" data-error-for="impressions"></span>
+                </div>
+
+                <div class="field">
+                  <label for="input-clicks">Clicks <span class="req">*</span></label>
+                  <input id="input-clicks" name="clicks" type="number" min="0" step="1" inputmode="numeric" placeholder="0" required>
+                  <span class="field-error" data-error-for="clicks"></span>
+                </div>
+
+                <div class="field">
+                  <label for="input-conversions">Conversions <span class="req">*</span></label>
+                  <input id="input-conversions" name="conversions" type="number" min="0" step="1" inputmode="numeric" placeholder="0" required>
+                  <span class="field-error" data-error-for="conversions"></span>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button id="submit-campaign-btn" type="submit" class="btn btn-primary">Save Campaign</button>
+                <button id="cancel-edit-btn" type="button" class="btn btn-secondary" hidden>Cancel Edit</button>
+                <button id="clear-form-btn" type="button" class="btn btn-ghost">Reset Fields</button>
+              </div>
+            </form>
+
+            <!-- Live KPI Preview Calculator -->
+            <aside class="preview-panel" aria-label="Live KPI preview">
+              <div class="preview-header">
+                <h3>Live KPI Preview</h3>
+                <span class="preview-hint">Updates as you type</span>
+              </div>
+              <dl class="preview-grid">
+                <div class="preview-row">
+                  <dt>CTR</dt>
+                  <dd id="preview-ctr" class="tabular">N/A</dd>
+                </div>
+                <div class="preview-row">
+                  <dt>CPC</dt>
+                  <dd id="preview-cpc" class="tabular">N/A</dd>
+                </div>
+                <div class="preview-row">
+                  <dt>CPM</dt>
+                  <dd id="preview-cpm" class="tabular">N/A</dd>
+                </div>
+                <div class="preview-row">
+                  <dt>CPA</dt>
+                  <dd id="preview-cpa" class="tabular">N/A</dd>
+                </div>
+                <div class="preview-row">
+                  <dt>Conv. Rate</dt>
+                  <dd id="preview-cvr" class="tabular">N/A</dd>
+                </div>
+                <div class="preview-row preview-row-featured">
+                  <dt>ROAS</dt>
+                  <dd id="preview-roas" class="tabular">N/A</dd>
+                </div>
+              </dl>
+              <p class="preview-footnote">Zero denominators display <strong>N/A</strong> safely instead of errors or infinity.</p>
+            </aside>
+          </div>
+        </section>
+        <!-- Compare Campaigns Section -->
+        <section id="section-compare" class="compare-section" aria-label="Compare two campaigns side by side">
+          <div class="compare-mode-bar">
+            <div class="segmented-control compare-mode-toggle" role="tablist" aria-label="Comparison mode">
+              <button id="compare-tab-quick" type="button" class="segment-btn active" role="tab" data-compare-mode="quick" aria-selected="true" aria-controls="compare-quick-mode">Quick Compare</button>
+              <button id="compare-tab-ab" type="button" class="segment-btn" role="tab" data-compare-mode="ab" aria-selected="false" aria-controls="compare-ab-mode" tabindex="-1">
+                <span>A/B Testing</span>
+                <span id="ab-count-badge" class="mode-badge">0</span>
+              </button>
+            </div>
+            <div class="compare-mode-right">
+              <p id="compare-mode-hint" class="compare-mode-hint">Side-by-side KPIs, charts, and automatic rule-based insights</p>
+              <button id="compare-export-csv-btn" type="button" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-download"></use></svg>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="compare-quick-mode" class="compare-mode-pane" role="tabpanel" aria-labelledby="compare-tab-quick">
+          <article class="panel compare-picker-panel">
+            <div class="compare-picker-grid">
+              <div class="compare-picker-field">
+                <label for="compare-select-a" class="compare-picker-label">
+                  <span class="compare-tag compare-tag-a">A</span>
+                  <span>Campaign A</span>
+                </label>
+                <select id="compare-select-a" class="control-select compare-select" aria-label="Select first campaign to compare"></select>
+              </div>
+
+              <button id="compare-swap-btn" type="button" class="btn btn-secondary compare-swap-btn" aria-label="Swap Campaign A and Campaign B" title="Swap campaigns">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m7 16-4-4 4-4"></path>
+                  <path d="M3 12h18"></path>
+                  <path d="m17 8 4 4-4 4"></path>
+                </svg>
+                <span>Swap</span>
+              </button>
+
+              <div class="compare-picker-field">
+                <label for="compare-select-b" class="compare-picker-label">
+                  <span class="compare-tag compare-tag-b">B</span>
+                  <span>Campaign B</span>
+                </label>
+                <select id="compare-select-b" class="control-select compare-select" aria-label="Select second campaign to compare"></select>
+              </div>
+            </div>
+            <p id="compare-warning" class="inline-alert inline-alert-warning compare-warning" role="alert" hidden></p>
+          </article>
+
+          <div id="compare-empty-state" class="panel empty-state" hidden>
+            <div class="empty-icon-ring" aria-hidden="true">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"></path>
+                  <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"></path>
+                  <path d="M12 7v10"></path>
+                </svg>
+              </div>
+            </div>
+            <h3 id="compare-empty-title">Need at least two campaigns</h3>
+            <p id="compare-empty-text">Add another campaign (or load the sample campaigns) to compare metrics and KPIs side by side.</p>
+            <div class="empty-actions">
+              <button id="compare-add-btn" type="button" class="btn btn-primary">Add Campaign</button>
+              <button id="compare-reset-btn" type="button" class="btn btn-secondary">Load Sample Data</button>
+            </div>
+          </div>
+
+          <div id="compare-results" class="compare-results">
+            <div id="compare-summary-grid" class="compare-summary-grid"></div>
+
+            <!-- Automatic Rule-Based Insights Section -->
+            <article id="compare-insights-panel" class="panel insights-panel" aria-labelledby="insights-heading">
+              <div class="panel-header insights-header">
+                <div>
+                  <h2 id="insights-heading" class="panel-title">Automatic Insights</h2>
+                  <p class="panel-subtitle">Rule-based summary computed from the recorded metrics below</p>
+                </div>
+                <div class="insights-control">
+                  <label for="compare-objective-select" class="insights-control-label">Objective</label>
+                  <select id="compare-objective-select" class="control-select insights-select" aria-label="Select marketing objective">
+                    <option value="revenue">Maximize revenue</option>
+                    <option value="roas" selected>Maximize ROAS</option>
+                    <option value="cpa">Minimize cost per acquisition</option>
+                    <option value="ctr">Maximize click-through rate</option>
+                    <option value="cvr">Maximize conversion rate</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="insights-verdict" class="insights-verdict" aria-live="polite">
+                <div class="insights-verdict-main">
+                  <span id="insights-verdict-badge" class="compare-tag">—</span>
+                  <div class="insights-verdict-copy">
+                    <strong id="insights-verdict-title">Select two campaigns</strong>
+                    <span id="insights-verdict-sub" class="insights-verdict-sub"></span>
+                  </div>
+                </div>
+                <span id="insights-verdict-pill" class="insights-diff-pill">—</span>
+              </div>
+
+              <p id="insights-explanation" class="insights-explanation"></p>
+
+              <div class="insights-observations-block">
+                <h3 class="insights-list-heading">Key Observations</h3>
+                <ul id="insights-observations" class="insights-list"></ul>
+              </div>
+
+              <p class="insights-disclaimer">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-info"></use></svg>
+                <span>Based strictly on recorded campaign totals (no external AI). These observations describe past observed performance only — they do not establish statistical significance or predict future results.</span>
+              </p>
+            </article>
+
+            <!-- Shared Dynamic Campaign Color Legend -->
+            <div class="compare-charts-legend-bar" aria-label="Comparison chart color legend">
+              <span class="compare-legend-entry">
+                <span class="legend-dot legend-dot-emerald" aria-hidden="true"></span>
+                <span class="compare-legend-tag">A:</span>
+                <strong id="compare-legend-a">Campaign A</strong>
+              </span>
+              <span class="compare-legend-entry">
+                <span class="legend-dot legend-dot-violet" aria-hidden="true"></span>
+                <span class="compare-legend-tag">B:</span>
+                <strong id="compare-legend-b">Campaign B</strong>
+              </span>
+            </div>
+
+            <!-- 4 Interactive Comparison Charts -->
+            <div class="charts-grid compare-charts-grid">
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Ad Spend vs. Revenue</h2>
+                    <p class="panel-subtitle">Grouped comparison in TND</p>
+                  </div>
+                  <span class="chart-pill">TND</span>
+                </div>
+                <div class="chart-legend compare-chart-legend" aria-hidden="true">
+                  <span class="legend-item"><span class="legend-dot legend-dot-emerald"></span><span data-cmp-legend="a">Campaign A</span></span>
+                  <span class="legend-item"><span class="legend-dot legend-dot-violet"></span><span data-cmp-legend="b">Campaign B</span></span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-cmp">
+                  <canvas id="chart-cmp-spend-rev" role="img" aria-label="Grouped bar chart comparing ad spend and revenue between Campaign A and Campaign B"></canvas>
+                </div>
+              </article>
+
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">CTR &amp; Conversion Rate</h2>
+                    <p class="panel-subtitle">Engagement and conversion percentages</p>
+                  </div>
+                  <span class="chart-pill">Higher better</span>
+                </div>
+                <div class="chart-legend compare-chart-legend" aria-hidden="true">
+                  <span class="legend-item"><span class="legend-dot legend-dot-emerald"></span><span data-cmp-legend="a">Campaign A</span></span>
+                  <span class="legend-item"><span class="legend-dot legend-dot-violet"></span><span data-cmp-legend="b">Campaign B</span></span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-cmp">
+                  <canvas id="chart-cmp-rates" role="img" aria-label="Grouped bar chart comparing CTR and conversion rate between Campaign A and Campaign B"></canvas>
+                </div>
+              </article>
+
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">CPC &amp; CPA Comparison</h2>
+                    <p class="panel-subtitle">Unit acquisition costs in TND</p>
+                  </div>
+                  <span class="chart-pill">Lower better</span>
+                </div>
+                <div class="chart-legend compare-chart-legend" aria-hidden="true">
+                  <span class="legend-item"><span class="legend-dot legend-dot-emerald"></span><span data-cmp-legend="a">Campaign A</span></span>
+                  <span class="legend-item"><span class="legend-dot legend-dot-violet"></span><span data-cmp-legend="b">Campaign B</span></span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-cmp">
+                  <canvas id="chart-cmp-costs" role="img" aria-label="Grouped bar chart comparing CPC and CPA between Campaign A and Campaign B"></canvas>
+                </div>
+              </article>
+
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">ROAS Comparison</h2>
+                    <p class="panel-subtitle">Return on ad spend with 1.00x break-even line</p>
+                  </div>
+                  <span class="chart-pill">Break-even: 1.00x</span>
+                </div>
+                <div class="chart-legend compare-chart-legend" aria-hidden="true">
+                  <span class="legend-item"><span class="legend-dot legend-dot-emerald"></span><span data-cmp-legend="a">Campaign A</span></span>
+                  <span class="legend-item"><span class="legend-dot legend-dot-violet"></span><span data-cmp-legend="b">Campaign B</span></span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-cmp">
+                  <canvas id="chart-cmp-roas" role="img" aria-label="Bar chart comparing ROAS between Campaign A and Campaign B"></canvas>
+                </div>
+              </article>
+            </div>
+
+            <article class="panel compare-matrix-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Side-by-Side Metric Comparison</h2>
+                  <p class="panel-subtitle">Percentage difference shows Campaign A relative to Campaign B. Better-performing values highlight in emerald.</p>
+                </div>
+                <div class="compare-rule-legend" aria-hidden="true">
+                  <span class="compare-rule-chip compare-rule-better">Winner</span>
+                  <span class="compare-rule-chip compare-rule-tie">Equal</span>
+                  <span class="compare-rule-chip compare-rule-neutral">Neutral (Spend)</span>
+                </div>
+              </div>
+
+              <div class="table-scroll" role="region" tabindex="0" aria-label="Campaign comparison metrics table">
+                <table id="compare-table" class="compare-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Metric</th>
+                      <th scope="col" id="compare-th-a" class="num">Campaign A</th>
+                      <th scope="col" id="compare-th-b" class="num">Campaign B</th>
+                      <th scope="col" class="num">Diff (A vs B)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="compare-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+          </div>
+
+          <!-- A/B Testing Mode -->
+          <div id="compare-ab-mode" class="compare-mode-pane" role="tabpanel" aria-labelledby="compare-tab-ab" hidden>
+            <div class="ab-reminder" role="note">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-info"></use></svg>
+              <div>
+                <strong>A/B Testing Validity Reminder:</strong>
+                Valid A/B tests require comparable conditions (same timing, budget, and platform), randomized audience assignment, and a single controlled variable. Observed differences alone do not establish statistical significance or prove a winner.
+              </div>
+            </div>
+
+            <article class="panel ab-form-panel" aria-labelledby="ab-form-heading">
+              <div class="panel-header">
+                <div>
+                  <h2 id="ab-form-heading" class="panel-title">Log A/B Experiment</h2>
+                  <p class="panel-subtitle">Document a hypothesis, tested variable, primary KPI, and two campaigns to track observed differences.</p>
+                </div>
+                <span class="chart-pill">Saved locally</span>
+              </div>
+
+              <div class="ab-form-layout">
+                <form id="ab-form" class="campaign-form" novalidate>
+                  <div id="ab-insufficient-notice" class="inline-alert inline-alert-warning" role="status" hidden>Add at least two campaigns (or load the sample campaigns) to log an A/B experiment.</div>
+                  <div id="ab-error-summary" class="inline-alert inline-alert-error" role="alert" hidden></div>
+
+                  <div class="form-grid">
+                    <div class="field field-wide">
+                      <label for="ab-name">Experiment Name <span class="req">*</span></label>
+                      <input id="ab-name" name="name" type="text" maxlength="80" placeholder="e.g., Ramadan Ad Headline Test" required>
+                      <span class="field-error" data-ab-error-for="name"></span>
+                    </div>
+
+                    <div class="field field-wide">
+                      <label for="ab-hypothesis">Hypothesis <span class="req">*</span></label>
+                      <textarea id="ab-hypothesis" name="hypothesis" rows="2" maxlength="240" placeholder="e.g., A shorter discount-focused headline may yield a higher observed CTR than the standard copy." required></textarea>
+                      <span class="field-error" data-ab-error-for="hypothesis"></span>
+                    </div>
+
+                    <div class="field">
+                      <label for="ab-variable">Variable Being Tested <span class="req">*</span></label>
+                      <select id="ab-variable" name="variable" required>
+                        <option value="Headline">Headline</option>
+                        <option value="Image">Image</option>
+                        <option value="Video">Video</option>
+                        <option value="Call to action">Call to action</option>
+                        <option value="Other">Other</option>
+                      </select>
+                      <span class="field-error" data-ab-error-for="variable"></span>
+                    </div>
+
+                    <div class="field">
+                      <label for="ab-kpi">Primary KPI <span class="req">*</span></label>
+                      <select id="ab-kpi" name="primaryKpi" required>
+                        <option value="ctr">CTR (%)</option>
+                        <option value="cvr">Conversion Rate (%)</option>
+                        <option value="cpc">CPC (TND)</option>
+                        <option value="cpm">CPM (TND)</option>
+                        <option value="cpa">CPA (TND)</option>
+                        <option value="roas">ROAS (x)</option>
+                        <option value="revenue">Revenue (TND)</option>
+                      </select>
+                      <span class="field-error" data-ab-error-for="primaryKpi"></span>
+                    </div>
+
+                    <div class="field">
+                      <label for="ab-select-a">Campaign A <span class="req">*</span></label>
+                      <select id="ab-select-a" name="campaignAId" required></select>
+                      <span class="field-error" data-ab-error-for="campaignAId"></span>
+                    </div>
+
+                    <div class="field">
+                      <label for="ab-select-b">Campaign B <span class="req">*</span></label>
+                      <select id="ab-select-b" name="campaignBId" required></select>
+                      <span class="field-error" data-ab-error-for="campaignBId"></span>
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button id="ab-save-btn" type="submit" class="btn btn-primary">Save Experiment</button>
+                    <button id="ab-reset-btn" type="button" class="btn btn-ghost">Reset Fields</button>
+                  </div>
+                </form>
+
+                <aside class="preview-panel ab-preview-panel" aria-label="Observed KPI difference preview">
+                  <div class="preview-header">
+                    <h3>Observed Difference</h3>
+                    <span id="ab-preview-kpi-chip" class="chart-pill">CTR</span>
+                  </div>
+
+                  <div class="ab-preview-pair">
+                    <div class="ab-preview-row ab-preview-row-a">
+                      <span class="ab-preview-label">
+                        <span class="compare-tag compare-tag-a">A</span>
+                        <span id="ab-preview-name-a">Campaign A</span>
+                      </span>
+                      <strong id="ab-preview-val-a" class="tabular">N/A</strong>
+                    </div>
+                    <div class="ab-preview-row ab-preview-row-b">
+                      <span class="ab-preview-label">
+                        <span class="compare-tag compare-tag-b">B</span>
+                        <span id="ab-preview-name-b">Campaign B</span>
+                      </span>
+                      <strong id="ab-preview-val-b" class="tabular">N/A</strong>
+                    </div>
+                  </div>
+
+                  <div class="ab-diff-box">
+                    <span class="ab-diff-label">Difference (A vs. B)</span>
+                    <strong id="ab-preview-diff" class="tabular">N/A</strong>
+                    <span id="ab-preview-raw-delta" class="ab-diff-raw tabular"></span>
+                  </div>
+
+                  <p class="preview-footnote">
+                    <strong>No significance claim:</strong> This shows only the raw observed difference between two selected campaigns — not a statistically proven winner.
+                  </p>
+                </aside>
+              </div>
+            </article>
+
+            <article class="panel ab-list-panel" aria-labelledby="ab-saved-heading">
+              <div class="panel-header">
+                <div>
+                  <h2 id="ab-saved-heading" class="panel-title">Saved Experiments</h2>
+                  <p id="ab-count-label" class="panel-subtitle">0 experiments saved locally</p>
+                </div>
+                <button id="ab-export-csv-btn" type="button" class="btn btn-secondary btn-sm" disabled>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-download"></use></svg>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+
+              <div id="ab-experiments-list" class="ab-experiments-list"></div>
+
+              <div id="ab-empty-state" class="empty-state" hidden>
+                <div class="empty-icon-ring" aria-hidden="true">
+                  <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 3h6"></path>
+                      <path d="M10 3v6l-4.5 9A2 2 0 0 0 7.3 21h9.4a2 2 0 0 0 1.8-3L14 9V3"></path>
+                    </svg>
+                  </div>
+                </div>
+                <h3>No A/B experiments saved yet</h3>
+                <p>Fill out the form above to record your first hypothesis, tested variable, and observed KPI difference.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <!-- Campaign Simulator Section -->
+        <section id="section-simulator" class="sim-section" aria-label="Campaign performance simulator">
+          <div class="sim-notice" role="note">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-info"></use></svg>
+            <div>
+              <strong>Hypothetical Estimate Only:</strong>
+              Outputs are mathematical projections derived solely from your entered assumptions — not predictions or guarantees of actual campaign results. <em>Revenue minus ad spend</em> excludes product costs, fulfillment, taxes, and other business expenses.
+            </div>
+          </div>
+
+          <div class="sim-layout">
+            <article class="panel sim-inputs-panel" aria-labelledby="sim-inputs-heading">
+              <div class="panel-header">
+                <div>
+                  <h2 id="sim-inputs-heading" class="panel-title">Scenario Assumptions</h2>
+                  <p class="panel-subtitle">Drag sliders or enter exact figures (TND).</p>
+                </div>
+                <span class="chart-pill">Hypothetical</span>
+              </div>
+
+              <form id="sim-form" class="campaign-form" novalidate>
+                <div class="form-grid sim-form-grid">
+                  <div class="field">
+                    <label for="sim-name">Campaign Name</label>
+                    <input id="sim-name" name="simName" type="text" maxlength="80" placeholder="e.g., Eid Promo Forecast">
+                  </div>
+
+                  <div class="field">
+                    <label for="sim-platform">Advertising Platform</label>
+                    <select id="sim-platform" name="simPlatform">
+                      <option value="">Select platform...</option>
+                    </select>
+                  </div>
+
+                  <div class="field sim-slider-field">
+                    <div class="sim-control-head">
+                      <label for="sim-budget">Advertising Budget (TND)</label>
+                      <input id="sim-budget" class="sim-num-input tabular" name="simBudget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="2000">
+                    </div>
+                    <input id="sim-budget-range" class="sim-range" type="range" min="0" max="10000" step="50" value="2000" aria-label="Advertising budget slider in TND">
+                    <div class="sim-range-bounds" aria-hidden="true">
+                      <span>0 TND</span>
+                      <span>10,000 TND</span>
+                    </div>
+                    <span class="field-error" data-sim-error-for="budget"></span>
+                  </div>
+
+                  <div class="field sim-slider-field">
+                    <div class="sim-control-head">
+                      <label for="sim-cpc">Expected CPC (TND)</label>
+                      <input id="sim-cpc" class="sim-num-input tabular" name="simCpc" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="0.50">
+                    </div>
+                    <input id="sim-cpc-range" class="sim-range" type="range" min="0.01" max="20" step="0.01" value="0.50" aria-label="Expected cost per click slider in TND">
+                    <div class="sim-range-bounds" aria-hidden="true">
+                      <span>0.01 TND</span>
+                      <span>20.00 TND</span>
+                    </div>
+                    <span class="field-error" data-sim-error-for="cpc"></span>
+                  </div>
+
+                  <div class="field sim-slider-field">
+                    <div class="sim-control-head">
+                      <label for="sim-cvr">Expected Conv. Rate (%)</label>
+                      <input id="sim-cvr" class="sim-num-input tabular" name="simCvr" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0–100" value="3">
+                    </div>
+                    <input id="sim-cvr-range" class="sim-range" type="range" min="0" max="100" step="0.1" value="3" aria-label="Expected conversion rate slider percentage">
+                    <div class="sim-range-bounds" aria-hidden="true">
+                      <span>0%</span>
+                      <span>100%</span>
+                    </div>
+                    <span class="field-error" data-sim-error-for="cvr"></span>
+                  </div>
+
+                  <div class="field sim-slider-field">
+                    <div class="sim-control-head">
+                      <label for="sim-aov">Avg. Rev. / Conv. (TND)</label>
+                      <input id="sim-aov" class="sim-num-input tabular" name="simAov" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="60">
+                    </div>
+                    <input id="sim-aov-range" class="sim-range" type="range" min="0" max="1000" step="1" value="60" aria-label="Average revenue per conversion slider in TND">
+                    <div class="sim-range-bounds" aria-hidden="true">
+                      <span>0 TND</span>
+                      <span>1,000 TND</span>
+                    </div>
+                    <span class="field-error" data-sim-error-for="aov"></span>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button id="sim-save-btn" type="button" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+                      <path d="M17 21v-8H7v8"></path>
+                      <path d="M7 3v5h8"></path>
+                    </svg>
+                    <span>Save Simulation</span>
+                  </button>
+                  <button id="sim-reset-btn" type="button" class="btn btn-secondary">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                      <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>Reset</span>
+                  </button>
+                </div>
+              </form>
+            </article>
+
+            <div class="sim-results-col">
+              <div class="sim-results-header">
+                <div>
+                  <h2 id="sim-scenario-title" class="panel-title">Projected Metrics</h2>
+                  <p id="sim-scenario-meta" class="panel-subtitle">Example scenario · All monetary values in TND</p>
+                </div>
+                <span class="status-badge status-neutral">Hypothetical estimate</span>
+              </div>
+
+              <div class="kpi-grid sim-kpi-grid" aria-live="polite">
+                <article class="kpi-card">
+                  <div class="kpi-header">
+                    <div class="kpi-title-group">
+                      <span class="kpi-icon kpi-icon-sky" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="m9 9 5 12 1.8-5.2L21 14Z"></path>
+                          <path d="M7.2 2.2 8 5.1"></path>
+                          <path d="m5.1 8-2.9-.8"></path>
+                          <path d="M14 4.1 12 6"></path>
+                        </svg>
+                      </span>
+                      <span class="kpi-label">Est. Clicks</span>
+                    </div>
+                    <span class="kpi-chip">Budget / CPC</span>
+                  </div>
+                  <div id="sim-out-clicks" class="kpi-value tabular">—</div>
+                  <p id="sim-note-clicks" class="kpi-note">Hypothetical click volume</p>
+                </article>
+
+                <article class="kpi-card">
+                  <div class="kpi-header">
+                    <div class="kpi-title-group">
+                      <span class="kpi-icon kpi-icon-teal" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-check-circle"></use></svg>
+                      </span>
+                      <span class="kpi-label">Est. Conversions</span>
+                    </div>
+                    <span class="kpi-chip">Clicks × CVR%</span>
+                  </div>
+                  <div id="sim-out-conversions" class="kpi-value tabular">—</div>
+                  <p id="sim-note-conversions" class="kpi-note">Hypothetical conversions</p>
+                </article>
+
+                <article class="kpi-card">
+                  <div class="kpi-header">
+                    <div class="kpi-title-group">
+                      <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 2v20"></path>
+                          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                      </span>
+                      <span class="kpi-label">Est. Revenue</span>
+                    </div>
+                    <span class="kpi-chip">Conv. × Avg. Rev.</span>
+                  </div>
+                  <div id="sim-out-revenue" class="kpi-value tabular">—</div>
+                  <p id="sim-note-revenue" class="kpi-note">Hypothetical gross revenue</p>
+                </article>
+
+                <article class="kpi-card">
+                  <div class="kpi-header">
+                    <div class="kpi-title-group">
+                      <span class="kpi-icon kpi-icon-slate" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M5 12h14"></path>
+                          <path d="M12 5v14"></path>
+                        </svg>
+                      </span>
+                      <span class="kpi-label">Rev. − Ad Spend</span>
+                    </div>
+                    <span class="kpi-chip">Rev. − Budget</span>
+                  </div>
+                  <div id="sim-out-diff" class="kpi-value tabular">—</div>
+                  <p id="sim-note-diff" class="kpi-note">Excludes other business costs</p>
+                </article>
+
+                <article class="kpi-card kpi-card-featured">
+                  <div class="kpi-header">
+                    <div class="kpi-title-group">
+                      <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-trend-up"></use></svg>
+                      </span>
+                      <span class="kpi-label">Est. ROAS</span>
+                    </div>
+                    <span id="sim-roas-badge" class="status-badge status-neutral">No data</span>
+                  </div>
+                  <div id="sim-out-roas" class="kpi-value tabular">—</div>
+                  <p id="sim-note-roas" class="kpi-note">Est. revenue / budget</p>
+                </article>
+
+                <article class="kpi-card">
+                  <div class="kpi-header">
+                    <div class="kpi-title-group">
+                      <span class="kpi-icon kpi-icon-amber" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-target"></use></svg>
+                      </span>
+                      <span class="kpi-label">Est. CPA</span>
+                    </div>
+                    <span class="kpi-chip">Budget / Conv.</span>
+                  </div>
+                  <div id="sim-out-cpa" class="kpi-value tabular">—</div>
+                  <p id="sim-note-cpa" class="kpi-note">Hypothetical cost per conversion</p>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-charts-section" aria-label="Campaign simulator charts">
+            <div class="charts-grid sim-charts-grid">
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Ad Spend vs. Estimated Revenue</h2>
+                    <p class="panel-subtitle">Hypothetical spend and gross revenue in TND</p>
+                  </div>
+                  <span class="chart-pill">TND</span>
+                </div>
+                <div class="chart-legend" aria-hidden="true">
+                  <span class="legend-item"><span class="legend-dot legend-dot-sky"></span>Ad Spend (TND)</span>
+                  <span class="legend-item"><span class="legend-dot legend-dot-emerald"></span>Est. Revenue (TND)</span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-sim">
+                  <canvas id="chart-sim-spend-rev" role="img" aria-label="Bar chart comparing advertising spend and estimated revenue in TND"></canvas>
+                  <div id="empty-sim-spend-rev" class="chart-empty" hidden>Enter valid assumptions to compare ad spend and estimated revenue.</div>
+                </div>
+              </article>
+
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Estimated Revenue by Budget</h2>
+                    <p class="panel-subtitle">Revenue projection across budgets with other assumptions fixed</p>
+                  </div>
+                  <span class="chart-pill">Hypothetical curve</span>
+                </div>
+                <div class="chart-legend" aria-hidden="true">
+                  <span class="legend-item"><span class="legend-dot legend-dot-emerald"></span>Est. Revenue</span>
+                  <span class="legend-item"><span class="legend-dot legend-dot-sky legend-line-dash"></span>Break-even (Rev. = Budget)</span>
+                  <span class="legend-item"><span class="legend-dot legend-dot-ring"></span>Current Budget</span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-sim">
+                  <canvas id="chart-sim-revenue-curve" role="img" aria-label="Line chart showing estimated revenue at different advertising budgets"></canvas>
+                  <div id="empty-sim-curve" class="chart-empty" hidden>Enter positive CPC, conversion rate, and average revenue per conversion to plot the budget curve.</div>
+                </div>
+              </article>
+            </div>
+
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Conversion Funnel</h2>
+                  <p class="panel-subtitle">Estimated click-to-conversion progression from your assumptions</p>
+                </div>
+                <span id="sim-funnel-pill" class="chart-pill">Hypothetical funnel</span>
+              </div>
+              <div class="chart-legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-dot legend-dot-sky"></span>Est. Clicks (100%)</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-emerald"></span>Est. Conversions</span>
+              </div>
+              <div class="chart-canvas-wrap chart-canvas-wrap-funnel">
+                <canvas id="chart-sim-funnel" role="img" aria-label="Conversion funnel showing estimated clicks and conversions"></canvas>
+                <div id="empty-sim-funnel" class="chart-empty" hidden>Enter a valid budget and positive CPC to visualize the conversion funnel.</div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Scenario Analysis Section -->
+          <div id="sim-scenario-analysis" class="scen-section" aria-labelledby="scen-heading">
+            <div class="scen-header">
+              <div>
+                <h2 id="scen-heading" class="scen-title">Scenario Analysis</h2>
+                <p class="panel-subtitle">Compare Pessimistic, Expected, and Optimistic cases with budget and avg. revenue per conversion held constant.</p>
+              </div>
+              <button id="scen-reset-btn" type="button" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Reset Defaults</span>
+              </button>
+            </div>
+
+            <div class="scen-disclaimer" role="note">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
+              <div>
+                <strong>Illustrative Scenarios Only:</strong>
+                These cases apply fixed relative percentage adjustments to your CPC and conversion rate while holding advertising budget and revenue per conversion constant. They do <em>not</em> represent statistical probabilities, confidence intervals, or predictions of actual results.
+              </div>
+            </div>
+
+            <div class="scen-cards-grid">
+              <article class="panel scen-card scen-card-pessimistic">
+                <div class="scen-card-head">
+                  <div class="scen-card-title-row">
+                    <span class="scen-dot scen-dot-red" aria-hidden="true"></span>
+                    <h3>Pessimistic</h3>
+                  </div>
+                  <span class="scen-badge scen-badge-red">Downside case</span>
+                </div>
+                <div class="scen-adj-grid">
+                  <div class="field scen-field">
+                    <label for="scen-pess-cpc">CPC Adj. (%)</label>
+                    <input id="scen-pess-cpc" type="number" min="-100" max="1000" step="1" inputmode="decimal" value="25" aria-label="Pessimistic CPC adjustment percentage">
+                    <span class="field-error" data-scen-error-for="pess-cpc"></span>
+                  </div>
+                  <div class="field scen-field">
+                    <label for="scen-pess-cvr">Conv. Rate Adj. (%)</label>
+                    <input id="scen-pess-cvr" type="number" min="-100" max="1000" step="1" inputmode="decimal" value="-20" aria-label="Pessimistic conversion rate adjustment percentage">
+                    <span class="field-error" data-scen-error-for="pess-cvr"></span>
+                  </div>
+                </div>
+                <p id="scen-pess-desc" class="scen-desc"></p>
+              </article>
+
+              <article class="panel scen-card scen-card-expected">
+                <div class="scen-card-head">
+                  <div class="scen-card-title-row">
+                    <span class="scen-dot scen-dot-blue" aria-hidden="true"></span>
+                    <h3>Expected</h3>
+                  </div>
+                  <span class="scen-badge scen-badge-blue">Base case</span>
+                </div>
+                <div class="scen-base-box">
+                  <span>Uses your original Simulator inputs above</span>
+                  <strong id="scen-exp-pair" class="tabular">—</strong>
+                </div>
+                <p id="scen-exp-desc" class="scen-desc"></p>
+              </article>
+
+              <article class="panel scen-card scen-card-optimistic">
+                <div class="scen-card-head">
+                  <div class="scen-card-title-row">
+                    <span class="scen-dot scen-dot-green" aria-hidden="true"></span>
+                    <h3>Optimistic</h3>
+                  </div>
+                  <span class="scen-badge scen-badge-green">Upside case</span>
+                </div>
+                <div class="scen-adj-grid">
+                  <div class="field scen-field">
+                    <label for="scen-opt-cpc">CPC Adj. (%)</label>
+                    <input id="scen-opt-cpc" type="number" min="-100" max="1000" step="1" inputmode="decimal" value="-20" aria-label="Optimistic CPC adjustment percentage">
+                    <span class="field-error" data-scen-error-for="opt-cpc"></span>
+                  </div>
+                  <div class="field scen-field">
+                    <label for="scen-opt-cvr">Conv. Rate Adj. (%)</label>
+                    <input id="scen-opt-cvr" type="number" min="-100" max="1000" step="1" inputmode="decimal" value="20" aria-label="Optimistic conversion rate adjustment percentage">
+                    <span class="field-error" data-scen-error-for="opt-cvr"></span>
+                  </div>
+                </div>
+                <p id="scen-opt-desc" class="scen-desc"></p>
+              </article>
+            </div>
+
+            <article class="panel scen-table-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Scenario Comparison Table</h3>
+                  <p id="scen-constants-note" class="panel-subtitle">Advertising budget and avg. revenue per conversion remain constant across all scenarios.</p>
+                </div>
+                <span class="chart-pill">CVR capped at 100%</span>
+              </div>
+              <div class="table-scroll" role="region" tabindex="0" aria-label="Scenario comparison table">
+                <table class="data-table scen-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Metric</th>
+                      <th scope="col" class="num scen-th-red">
+                        <span class="scen-th-label"><span class="scen-dot scen-dot-red" aria-hidden="true"></span>Pessimistic</span>
+                      </th>
+                      <th scope="col" class="num scen-th-blue">
+                        <span class="scen-th-label"><span class="scen-dot scen-dot-blue" aria-hidden="true"></span>Expected</span>
+                      </th>
+                      <th scope="col" class="num scen-th-green">
+                        <span class="scen-th-label"><span class="scen-dot scen-dot-green" aria-hidden="true"></span>Optimistic</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="scen-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <div class="scen-legend-bar" aria-label="Scenario chart color legend">
+              <span class="legend-item"><span class="scen-dot scen-dot-red" aria-hidden="true"></span><strong>Pessimistic</strong></span>
+              <span class="legend-item"><span class="scen-dot scen-dot-blue" aria-hidden="true"></span><strong>Expected</strong> (Original inputs)</span>
+              <span class="legend-item"><span class="scen-dot scen-dot-green" aria-hidden="true"></span><strong>Optimistic</strong></span>
+            </div>
+
+            <div class="charts-grid scen-charts-grid">
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Estimated Clicks</h3>
+                    <p class="panel-subtitle">Projected click volume by scenario</p>
+                  </div>
+                  <span class="chart-pill">Clicks</span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-scen">
+                  <canvas id="chart-scen-clicks" role="img" aria-label="Grouped bar chart comparing estimated clicks across pessimistic, expected, and optimistic scenarios"></canvas>
+                  <div id="empty-scen-clicks" class="chart-empty" hidden>Enter a valid budget and positive CPC to compare clicks.</div>
+                </div>
+              </article>
+
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Estimated Conversions</h3>
+                    <p class="panel-subtitle">Projected conversions (CVR capped at 100%)</p>
+                  </div>
+                  <span class="chart-pill">Conv.</span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-scen">
+                  <canvas id="chart-scen-conversions" role="img" aria-label="Grouped bar chart comparing estimated conversions across pessimistic, expected, and optimistic scenarios"></canvas>
+                  <div id="empty-scen-conversions" class="chart-empty" hidden>Enter valid budget, CPC, and conversion rate to compare conversions.</div>
+                </div>
+              </article>
+
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Estimated Revenue</h3>
+                    <p class="panel-subtitle">Projected gross revenue in TND</p>
+                  </div>
+                  <span class="chart-pill">TND</span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-scen">
+                  <canvas id="chart-scen-revenue" role="img" aria-label="Grouped bar chart comparing estimated revenue in TND across pessimistic, expected, and optimistic scenarios"></canvas>
+                  <div id="empty-scen-revenue" class="chart-empty" hidden>Enter valid assumptions to compare estimated revenue.</div>
+                </div>
+              </article>
+
+              <article class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Estimated ROAS</h3>
+                    <p class="panel-subtitle">Projected return on ad spend with 1.00x break-even line</p>
+                  </div>
+                  <span class="chart-pill">Break-even: 1.00x</span>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap-scen">
+                  <canvas id="chart-scen-roas" role="img" aria-label="Grouped bar chart comparing estimated ROAS across pessimistic, expected, and optimistic scenarios"></canvas>
+                  <div id="empty-scen-roas" class="chart-empty" hidden>Enter positive budget and valid assumptions to compare ROAS.</div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Simulation History Section (separate from real campaigns) -->
+          <article id="sim-history-panel" class="panel sim-history-panel" aria-labelledby="sim-history-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="sim-history-heading" class="panel-title">Simulation History</h2>
+                <p class="panel-subtitle">Saved locally in separate storage — never included in campaign dashboard totals.</p>
+              </div>
+              <div class="panel-header-actions">
+                <span id="sim-history-count" class="chart-pill">0 saved</span>
+                <button id="sim-history-export-csv-btn" type="button" class="btn btn-secondary btn-sm" disabled>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-download"></use></svg>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="sim-history-table-wrap" class="table-scroll" role="region" tabindex="0" aria-label="Saved simulation history table" hidden>
+              <table class="data-table sim-history-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Simulation</th>
+                    <th scope="col">Created</th>
+                    <th scope="col" class="num">Budget<span class="th-unit">TND</span></th>
+                    <th scope="col" class="num">CPC<span class="th-unit">TND</span></th>
+                    <th scope="col" class="num">CVR</th>
+                    <th scope="col" class="num">Avg.Rev<span class="th-unit">TND</span></th>
+                    <th scope="col" class="num">Clicks</th>
+                    <th scope="col" class="num">Conv.</th>
+                    <th scope="col" class="num">Est.Rev<span class="th-unit">TND</span></th>
+                    <th scope="col" class="num">Rev−Spend<span class="th-unit">TND</span></th>
+                    <th scope="col" class="num">ROAS</th>
+                    <th scope="col" class="num">CPA<span class="th-unit">TND</span></th>
+                    <th scope="col" class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sim-history-tbody"></tbody>
+              </table>
+            </div>
+            <p id="sim-history-scroll-hint" class="table-scroll-hint" hidden>Scroll horizontally to view all simulated columns →</p>
+
+            <div id="sim-history-empty" class="empty-state sim-history-empty">
+              <div class="empty-icon-ring" aria-hidden="true">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+                    <path d="M17 21v-8H7v8"></path>
+                    <path d="M7 3v5h8"></path>
+                  </svg>
+                </div>
+              </div>
+              <h3>No saved simulations yet</h3>
+              <p>Click <strong>Save Simulation</strong> in Scenario Assumptions to store hypothetical estimates separately from your real campaigns.</p>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Floating Chart Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+
+  <!-- Accessible Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <h2 id="confirm-title" class="modal-title">Confirm Action</h2>
+      <p id="confirm-message" class="modal-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="confirm-accept-btn" type="button" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accessible CSV Import Modal -->
+  <div id="import-csv-modal" class="modal-overlay" hidden>
+    <div class="modal-dialog import-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" aria-describedby="import-modal-subtitle">
+      <div class="import-modal-head">
+        <div>
+          <h2 id="import-modal-title" class="modal-title">Import Campaigns from CSV</h2>
+          <p id="import-modal-subtitle" class="modal-message">Accepts UTF-8 comma- or semicolon-separated CSV files (with or without BOM). All KPIs are recalculated automatically.</p>
+        </div>
+        <button id="import-close-btn" type="button" class="icon-btn-sm" aria-label="Close import dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="import-dropzone" class="import-dropzone">
+        <div class="import-drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4"></path>
+            <path d="m7 9 5-5 5 5"></path>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+          </svg>
+        </div>
+        <p class="import-drop-title">Drag &amp; drop a CSV file here</p>
+        <p class="import-drop-sub">or choose a file from your computer (max 5 MB)</p>
+        <input id="import-file-input" type="file" accept=".csv,text/csv" class="sr-only" aria-label="Choose CSV file to import">
+        <div class="import-drop-actions">
+          <button id="import-browse-btn" type="button" class="btn btn-secondary btn-sm">Choose CSV File</button>
+          <button id="import-template-btn" type="button" class="btn btn-ghost btn-sm import-template-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-download"></use></svg>
+            <span>Download CSV Template</span>
+          </button>
+        </div>
+        <div class="import-required-list" aria-label="Required CSV columns">
+          <span>Required:</span>
+          <code>Campaign Name</code>
+          <code>Platform</code>
+          <code>Ad Spend</code>
+          <code>Impressions</code>
+          <code>Clicks</code>
+          <code>Conversions</code>
+          <code>Revenue</code>
+        </div>
+      </div>
+
+      <section class="import-guide" aria-label="CSV import instructions">
+        <div class="import-guide-item">
+          <h3>Required columns</h3>
+          <p>Include <strong>Campaign Name</strong>, <strong>Platform</strong>, <strong>Ad Spend</strong>, <strong>Impressions</strong>, <strong>Clicks</strong>, <strong>Conversions</strong>, and <strong>Revenue</strong>. Any KPI columns (CTR, CPC, CPM, CPA, Conversion Rate, ROAS) are ignored and recalculated automatically.</p>
+        </div>
+        <div class="import-guide-item">
+          <h3>Accepted number formats</h3>
+          <p>Use non-negative plain numbers without currency symbols, <code>%</code>, or thousands commas (e.g., <code>1250.50</code>; decimal commas like <code>1250,50</code> work in <code>;</code>-separated files). Impressions, Clicks, and Conversions must be whole numbers with <code>Clicks ≤ Impressions</code> and <code>Conversions ≤ Clicks</code>.</p>
+        </div>
+        <div class="import-guide-item">
+          <h3>Accepted file format</h3>
+          <p>UTF-8 <code>.csv</code> file (with or without BOM), comma- (<code>,</code>) or semicolon-separated (<code>;</code>), up to <strong>5 MB</strong>. Existing campaigns are never silently overwritten.</p>
+        </div>
+        <div class="import-guide-item">
+          <h3>Preparing in Excel</h3>
+          <p>Open the downloaded template, replace or add rows below the header (keep column names intact), then save via <strong>File → Save As → CSV UTF-8 (Comma delimited) (*.csv)</strong>. Semicolon-separated Excel exports are also accepted.</p>
+        </div>
+      </section>
+
+      <div id="import-error-alert" class="inline-alert inline-alert-error" role="alert" hidden></div>
+
+      <div id="import-preview-panel" class="import-preview-panel" hidden>
+        <div class="import-meta-bar">
+          <strong id="import-file-name" class="import-file-name">file.csv</strong>
+          <span id="import-delimiter-pill" class="chart-pill">Comma (,)</span>
+          <span id="import-encoding-pill" class="chart-pill">UTF-8</span>
+          <span id="import-ignored-kpi-pill" class="chart-pill" hidden></span>
+        </div>
+
+        <div class="import-summary-pills" aria-live="polite">
+          <span id="import-count-ready" class="import-stat-pill import-stat-ready">0 ready</span>
+          <span id="import-count-dup" class="import-stat-pill import-stat-dup">0 duplicates</span>
+          <span id="import-count-invalid" class="import-stat-pill import-stat-invalid">0 invalid</span>
+        </div>
+
+        <label class="import-option-row" for="import-include-duplicates">
+          <input id="import-include-duplicates" type="checkbox">
+          <span>Include potential duplicates as new campaigns (never overwrites existing campaigns)</span>
+        </label>
+
+        <div class="table-scroll import-preview-scroll" role="region" tabindex="0" aria-label="CSV import preview table">
+          <table class="data-table import-preview-table">
+            <thead>
+              <tr>
+                <th scope="col" class="num">Row</th>
+                <th scope="col">Status</th>
+                <th scope="col">Campaign Name</th>
+                <th scope="col">Platform</th>
+                <th scope="col" class="num">Spend</th>
+                <th scope="col" class="num">Impr.</th>
+                <th scope="col" class="num">Clicks</th>
+                <th scope="col" class="num">Conv.</th>
+                <th scope="col" class="num">Revenue</th>
+                <th scope="col" class="num">Calc. ROAS</th>
+                <th scope="col">Validation / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="import-preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="import-modal-footer">
+        <span id="import-action-note" class="import-action-note">Select a CSV file to preview rows before importing.</span>
+        <div class="import-footer-btns">
+          <button id="import-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+          <button id="import-confirm-btn" type="button" class="btn btn-primary" disabled>Import Campaigns</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="script.js?v=30"></script>
+</body>
+</html>
